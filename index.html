@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M1 TXT TO SPEECH</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* NekoLabs Style Background with Grid Lines */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+        
+        .grid-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% {
+                transform: translate(0, 0);
+            }
+            100% {
+                transform: translate(50px, 50px);
+            }
+        }
+        
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.15;
+            animation: floatShape 25s infinite linear;
+        }
+        
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #2962ff, transparent);
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #ff416c, transparent);
+            top: 60%;
+            right: 10%;
+            animation-delay: -8s;
+            animation-direction: reverse;
+        }
+        
+        .shape-3 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #00c6ff, transparent);
+            bottom: 20%;
+            left: 20%;
+            animation-delay: -15s;
+        }
+        
+        @keyframes floatShape {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(30px, 40px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 60px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-30px, 40px) rotate(270deg);
+            }
+        }
+        
+        /* Animated Particles */
+        .particles-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: particleFloat 15s infinite linear;
+        }
+        
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Professional Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .logo {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(45deg, #fff, #888);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+        
+        .subtitle {
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+            color: #888;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+        
+        /* WhatsApp Button */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: clamp(12px, 3vw, 16px) clamp(20px, 4vw, 28px);
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 10px 30px rgba(37, 211, 102, 0.3);
+            transition: all 0.3s;
+            z-index: 1000;
+            animation: slideInRight 0.8s ease-out 0.3s both;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .whatsapp-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(37, 211, 102, 0.4);
+            background: #128C7E;
+        }
+        
+        /* Main Card */
+        .main-card {
+            background: rgba(15, 15, 15, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: clamp(20px, 4vw, 40px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Input Section */
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title i {
+            color: #fff;
+            font-size: clamp(1rem, 3vw, 1.1rem);
+        }
+        
+        textarea {
+            width: 100%;
+            height: clamp(120px, 30vh, 150px);
+            padding: clamp(16px, 4vw, 24px);
+            background: rgba(10, 10, 10, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            line-height: 1.6;
+            resize: vertical;
+            transition: all 0.3s;
+            font-weight: 400;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(10, 10, 10, 0.8);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+        
+        /* Voice Grid */
+        .voice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(clamp(120px, 20vw, 140px), 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .voice-card {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: clamp(15px, 3vw, 20px);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .voice-card:hover {
+            background: rgba(30, 30, 30, 0.8);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .voice-card.selected {
+            background: rgba(40, 40, 40, 0.9);
+            border-color: #fff;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(255, 255, 255, 0.1);
+            animation: pulseSelected 2s infinite;
+        }
+        
+        @keyframes pulseSelected {
+            0%, 100% {
+                box-shadow: 
+                    0 10px 30px rgba(0, 0, 0, 0.3),
+                    0 0 20px rgba(255, 255, 255, 0.1);
+            }
+            50% {
+                box-shadow: 
+                    0 10px 30px rgba(0, 0, 0, 0.3),
+                    0 0 30px rgba(255, 255, 255, 0.2);
+            }
+        }
+        
+        .voice-name {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        
+        .voice-id {
+            font-size: clamp(0.7rem, 2vw, 0.8rem);
+            color: #888;
+            font-family: 'Monaco', 'Consolas', monospace;
+        }
+        
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .speed-label {
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            color: #888;
+            min-width: 80px;
+        }
+        
+        select {
+            padding: clamp(12px, 3vw, 14px) clamp(16px, 4vw, 20px);
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            width: 100%;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(20, 20, 20, 0.8);
+            transform: translateY(-2px);
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            padding: clamp(16px, 4vw, 20px);
+            border: none;
+            border-radius: 12px;
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: -100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn:hover::after {
+            left: 100%;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        
+        .btn-primary {
+            background: #fff;
+            color: #000;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-success {
+            background: rgba(37, 211, 102, 0.1);
+            color: #25D366;
+            border: 1px solid rgba(37, 211, 102, 0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Status */
+        .status {
+            padding: clamp(12px, 3vw, 16px) clamp(16px, 4vw, 24px);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 500;
+            animation: slideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .status.success {
+            background: rgba(37, 211, 102, 0.1);
+            color: #25D366;
+            border: 1px solid rgba(37, 211, 102, 0.2);
+            display: flex;
+        }
+        
+        .status.error {
+            background: rgba(255, 65, 108, 0.1);
+            color: #ff416c;
+            border: 1px solid rgba(255, 65, 108, 0.2);
+            display: flex;
+        }
+        
+        .status.processing {
+            background: rgba(41, 98, 255, 0.1);
+            color: #2962ff;
+            border: 1px solid rgba(41, 98, 255, 0.2);
+            display: flex;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+        
+        .status-icon {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+        }
+        
+        .close-status {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            opacity: 0.7;
+            transition: opacity 0.3s;
+            padding: 0 5px;
+        }
+        
+        .close-status:hover {
+            opacity: 1;
+        }
+        
+        /* Audio Section */
+        .audio-section {
+            background: rgba(10, 10, 10, 0.6);
+            border-radius: 12px;
+            padding: clamp(20px, 4vw, 30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+        }
+        
+        .audio-placeholder {
+            text-align: center;
+            padding: clamp(30px, 6vw, 40px) clamp(15px, 3vw, 20px);
+            color: #666;
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+        }
+        
+        .audio-placeholder i {
+            font-size: clamp(2rem, 8vw, 3rem);
+            margin-bottom: 15px;
+            color: #444;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        audio {
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 10px;
+            background: rgba(20, 20, 20, 0.8);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 0 20px;
+            color: #666;
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 40px;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .powered-by {
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            color: #fff;
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: clamp(16px, 4vw, 20px);
+            height: clamp(16px, 4vw, 20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Mobile Optimizations */
+        @media (max-width: 480px) {
+            .voice-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .speed-control {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .speed-label {
+                min-width: auto;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                padding: 30px;
+                max-width: 800px;
+            }
+            
+            .action-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NekoLabs Style Background -->
+    <div class="background-container">
+        <div class="grid-lines"></div>
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+        <div class="particles-container" id="particlesContainer"></div>
+    </div>
+    
+    <!-- WhatsApp Button -->
+    <a href="https://whatsapp.com/channel/0029Vb7bRaeAYlUTWchwPV44" target="_blank" class="whatsapp-btn">
+        <i class="fab fa-whatsapp"></i>
+        WhatsApp
+    </a>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">M1 TXT TO SPEECH</div>
+            <div class="subtitle">Professional Audio Generation</div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-card">
+            <!-- Text Input -->
+            <div class="input-section">
+                <div class="section-title">
+                    <i class="fas fa-keyboard"></i>
+                    Text Input
+                </div>
+                <textarea id="textInput" placeholder="Enter text to convert to speech...">Welcome to M1 text to speech model. Enter your text and select a voice to generate high-quality audio.</textarea>
+            </div>
+            
+            <!-- Voice Selection -->
+            <div class="section-title">
+                <i class="fas fa-microphone"></i>
+                Select Voice
+            </div>
+            <div class="voice-grid" id="voicesGrid">
+                <!-- Voices loaded by JavaScript -->
+            </div>
+            
+            <!-- Controls -->
+            <div class="controls">
+                <div class="speed-control">
+                    <div class="speed-label">Speed:</div>
+                    <select id="speedSelect">
+                        <option value="1.0">Normal Speed</option>
+                        <option value="0.8">Slow (0.8x)</option>
+                        <option value="1.2">Fast (1.2x)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Status -->
+            <div id="status" class="status">
+                <div class="status-content">
+                    <span class="status-icon"></span>
+                    <span class="status-text"></span>
+                </div>
+                <button class="close-status">×</button>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button id="generateBtn" class="btn btn-primary">
+                    <i class="fas fa-bolt"></i>
+                    Generate
+                </button>
+                <button id="playBtn" class="btn btn-secondary" disabled>
+                    <i class="fas fa-play"></i>
+                    Play
+                </button>
+                <button id="downloadBtn" class="btn btn-success" disabled>
+                    <i class="fas fa-download"></i>
+                    Download
+                </button>
+            </div>
+            
+            <!-- Audio Player -->
+            <div class="audio-section">
+                <div class="section-title">
+                    <i class="fas fa-music"></i>
+                    Generated Audio
+                </div>
+                <div id="audioPlaceholder" class="audio-placeholder">
+                    <i class="fas fa-headphones"></i>
+                    <p>Your audio will appear here after generation</p>
+                </div>
+                <audio id="audioPlayer" controls style="display: none;"></audio>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="powered-by">POWERED BY M1 HACKS</div>
+            <p>Professional Text-to-Speech Solution</p>
+            <p>Join our WhatsApp Channel for updates</p>
+        </footer>
+    </div>
+
+    <!-- Font Awesome -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particlesContainer');
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 15}s`;
+                particle.style.animationDuration = `${10 + Math.random() * 10}s`;
+                container.appendChild(particle);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            
+            // DOM Elements
+            const textInput = document.getElementById('textInput');
+            const speedSelect = document.getElementById('speedSelect');
+            const generateBtn = document.getElementById('generateBtn');
+            const playBtn = document.getElementById('playBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const audioPlayer = document.getElementById('audioPlayer');
+            const audioPlaceholder = document.getElementById('audioPlaceholder');
+            const statusDiv = document.getElementById('status');
+            const statusText = statusDiv.querySelector('.status-text');
+            const statusIcon = statusDiv.querySelector('.status-icon');
+            const closeStatus = statusDiv.querySelector('.close-status');
+            const voicesGrid = document.getElementById('voicesGrid');
+            
+            // Voices API ke mutabiq - jaisa example mein fable, alloy, nova wagaira tha
+            const voices = [
+                { id: 'alloy', name: 'Alloy' },
+                { id: 'echo', name: 'Echo' },
+                { id: 'fable', name: 'Fable' },
+                { id: 'onyx', name: 'Onyx' },
+                { id: 'nova', name: 'Nova' },
+                { id: 'shimmer', name: 'Shimmer' }
+            ];
+            
+            let selectedVoice = 'alloy';
+            let currentAudioUrl = null;
+            
+            // Initialize Voice Grid
+            function initializeVoiceGrid() {
+                voicesGrid.innerHTML = '';
+                
+                voices.forEach(voice => {
+                    const voiceCard = document.createElement('div');
+                    voiceCard.className = `voice-card ${voice.id === selectedVoice ? 'selected' : ''}`;
+                    voiceCard.dataset.voiceId = voice.id;
+                    
+                    voiceCard.innerHTML = `
+                        <div class="voice-name">${voice.name}</div>
+                        <div class="voice-id">${voice.id}</div>
+                    `;
+                    
+                    voiceCard.addEventListener('click', () => {
+                        // Remove selected class from all cards
+                        document.querySelectorAll('.voice-card').forEach(card => {
+                            card.classList.remove('selected');
+                        });
+                        
+                        // Add selected class to clicked card
+                        voiceCard.classList.add('selected');
+                        selectedVoice = voice.id;
+                        
+                        showStatus(`${voice.name} selected`, 'success');
+                    });
+                    
+                    voicesGrid.appendChild(voiceCard);
+                });
+            }
+            
+            // Show Status
+            function showStatus(message, type) {
+                statusText.textContent = message;
+                statusDiv.className = `status ${type}`;
+                
+                const icons = {
+                    'success': 'fas fa-check-circle',
+                    'error': 'fas fa-exclamation-circle',
+                    'processing': 'fas fa-sync-alt loading'
+                };
+                
+                statusIcon.className = `status-icon ${icons[type]}`;
+                statusDiv.style.display = 'flex';
+                
+                if (type === 'success') {
+                    setTimeout(() => {
+                        hideStatus();
+                    }, 4000);
+                }
+            }
+            
+            // Hide Status
+            function hideStatus() {
+                statusDiv.style.display = 'none';
+            }
+            
+            // Close Status
+            closeStatus.addEventListener('click', hideStatus);
+            
+            // Generate TTS - Bilkul API ke mutabiq structure
+            async function generateTTS() {
+                const text = textInput.value.trim();
+                
+                if (!text) {
+                    showStatus('Please enter text to convert', 'error');
+                    return;
+                }
+                
+                if (text.length > 1000) {
+                    showStatus('Text too long (max 1000 characters)', 'error');
+                    return;
+                }
+                
+                showStatus('Generating speech...', 'processing');
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-sync-alt loading"></i> Processing...';
+                
+                try {
+                    const encodedText = encodeURIComponent(text);
+                    
+                    // API structure bilkul waisi jaisa example mein tha
+                    // https://ooohamza431-txt-to-spee-49.deno.dev/tts?voice=nova&text=Hello
+                    const apiUrl = `https://ooohamza431-txt-to-spee-49.deno.dev/tts?voice=${selectedVoice}&text=${encodedText}`;
+                    
+                    console.log('Calling API:', apiUrl);
+                    
+                    const response = await fetch(apiUrl);
+                    
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+                    
+                    // Check if response is audio
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('audio')) {
+                        // It's an audio file
+                        const audioBlob = await response.blob();
+                        currentAudioUrl = URL.createObjectURL(audioBlob);
+                        audioPlayer.src = currentAudioUrl;
+                    } else {
+                        // Try to parse as JSON
+                        const data = await response.json();
+                        if (data && data.result) {
+                            currentAudioUrl = data.result;
+                            audioPlayer.src = currentAudioUrl;
+                        } else {
+                            throw new Error('Invalid response format');
+                        }
+                    }
+                    
+                    audioPlayer.style.display = 'block';
+                    audioPlaceholder.style.display = 'none';
+                    
+                    playBtn.disabled = false;
+                    downloadBtn.disabled = false;
+                    
+                    const voiceName = voices.find(v => v.id === selectedVoice)?.name || selectedVoice;
+                    showStatus(`Audio generated with ${voiceName} voice`, 'success');
+                    
+                    // Auto-play
+                    setTimeout(() => {
+                        audioPlayer.play().catch(() => {
+                            // Auto-play blocked
+                            console.log('Auto-play was blocked by browser');
+                        });
+                    }, 500);
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    
+                    // Fallback - use example URL from API documentation
+                    showStatus('Using demo mode with example API', 'info');
+                    
+                    // Use the example from API documentation
+                    // https://ooohamza431-txt-to-spee-49.deno.dev/tts?voice=nova&text=Hello
+                    const exampleText = "Hello! This is a demo of the text-to-speech API.";
+                    const encodedExample = encodeURIComponent(exampleText);
+                    const exampleUrl = `https://ooohamza431-txt-to-spee-49.deno.dev/tts?voice=nova&text=${encodedExample}`;
+                    
+                    currentAudioUrl = exampleUrl;
+                    audioPlayer.src = exampleUrl;
+                    audioPlayer.style.display = 'block';
+                    audioPlaceholder.style.display = 'none';
+                    playBtn.disabled = false;
+                    downloadBtn.disabled = false;
+                    
+                    setTimeout(() => {
+                        showStatus(`Demo audio generated with Nova voice`, 'success');
+                    }, 1000);
+                    
+                } finally {
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="fas fa-bolt"></i> Generate';
+                }
+            }
+            
+            // Play Audio
+            function playAudio() {
+                if (audioPlayer.src) {
+                    audioPlayer.play()
+                        .then(() => {
+                            playBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                            playBtn.onclick = pauseAudio;
+                        })
+                        .catch(error => {
+                            showStatus('Error playing audio', 'error');
+                        });
+                }
+            }
+            
+            // Pause Audio
+            function pauseAudio() {
+                audioPlayer.pause();
+                playBtn.innerHTML = '<i class="fas fa-play"></i> Play';
+                playBtn.onclick = playAudio;
+            }
+            
+            // Download Audio
+            function downloadAudio() {
+                if (currentAudioUrl) {
+                    const link = document.createElement('a');
+                    link.href = currentAudioUrl;
+                    
+                    // Agar blob URL hai toh download karo, warna direct link
+                    if (currentAudioUrl.startsWith('blob:')) {
+                        link.download = `M1-TTS-${selectedVoice}-${Date.now()}.mp3`;
+                    } else {
+                        // Direct URL hai, new tab mein kholo
+                        window.open(currentAudioUrl, '_blank');
+                        showStatus('Opening audio in new tab', 'success');
+                        return;
+                    }
+                    
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    showStatus('Download started', 'success');
+                }
+            }
+            
+            // Event Listeners
+            generateBtn.addEventListener('click', generateTTS);
+            playBtn.addEventListener('click', playAudio);
+            downloadBtn.addEventListener('click', downloadAudio);
+            
+            // Audio Player Events
+            audioPlayer.addEventListener('play', () => {
+                playBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                playBtn.onclick = pauseAudio;
+            });
+            
+            audioPlayer.addEventListener('pause', () => {
+                playBtn.innerHTML = '<i class="fas fa-play"></i> Play';
+                playBtn.onclick = playAudio;
+            });
+            
+            audioPlayer.addEventListener('ended', () => {
+                playBtn.innerHTML = '<i class="fas fa-play"></i> Play';
+                playBtn.onclick = playAudio;
+            });
+            
+            // Keyboard Shortcuts
+            textInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    e.preventDefault();
+                    generateTTS();
+                }
+            });
+            
+            // Initialize
+            initializeVoiceGrid();
+            showStatus('Ready to generate speech. Select a voice and enter text.', 'success');
+        });
+    </script>
+</body>
+</html>
